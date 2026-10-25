@@ -1,5 +1,6 @@
 import { styled } from '@linaria/react';
 
+import { RecordIndexMetricsStrip } from '@/leedon/record-index-metrics/components/RecordIndexMetricsStrip';
 import { RecordBoardContainer } from '@/object-record/record-board/components/RecordBoardContainer';
 import { RecordIndexTableContainer } from '@/object-record/record-index/components/RecordIndexTableContainer';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
@@ -50,6 +51,8 @@ export const RecordIndexContainer = () => {
       ) : (
         <>
           <RecordIndexFiltersToContextStoreEffect />
+          {/* leedon fork: metrics strip */}
+          <RecordIndexMetricsStrip />
           {recordIndexViewType === ViewType.TABLE && (
             <RecordIndexTableContainer recordTableId={recordIndexId} />
           )}
