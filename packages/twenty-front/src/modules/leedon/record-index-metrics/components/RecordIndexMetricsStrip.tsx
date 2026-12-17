@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { useMemo } from 'react';
 
+import { TargetsPipelineBar } from '@/leedon/targets-pipeline/components/TargetsPipelineBar';
 import { RecordIndexMetricTile } from '@/leedon/record-index-metrics/components/RecordIndexMetricTile';
 import { RECORD_INDEX_METRICS_CONFIG } from '@/leedon/record-index-metrics/constants/RecordIndexMetricsConfig';
 import { useFindViewIdByName } from '@/leedon/record-index-metrics/hooks/useFindViewIdByName';
@@ -9,6 +10,7 @@ import { getMetricDateContext } from '@/leedon/record-index-metrics/utils/getMet
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useFindManyRecordIndexTableParams } from '@/object-record/record-index/hooks/useFindManyRecordIndexTableParams';
 import { useChangeView } from '@/views/hooks/useChangeView';
+import { CoreObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -62,9 +64,14 @@ const RecordIndexMetricsStripContent = ({
   );
 };
 
-// Renders nothing (and runs no queries) for objects without a config entry.
+// Targets get the pipeline bar; other objects render nothing (and run no
+// queries) without a config entry.
 export const RecordIndexMetricsStrip = () => {
   const { objectNameSingular } = useRecordIndexContextOrThrow();
+
+  if (objectNameSingular === CoreObjectNameSingular.Opportunity) {
+    return <TargetsPipelineBar />;
+  }
 
   const metrics = RECORD_INDEX_METRICS_CONFIG[objectNameSingular];
 

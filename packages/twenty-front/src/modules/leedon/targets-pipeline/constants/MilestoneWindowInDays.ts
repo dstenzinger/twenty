@@ -1,0 +1,1 @@
+export const MILESTONE_WINDOW_IN_DAYS = 30;
