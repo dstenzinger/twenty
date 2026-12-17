@@ -5,6 +5,7 @@ import { TasksSplitView } from '@/leedon/tasks-split-view/components/TasksSplitV
 import { TASKS_INDEX_LAYOUT } from '@/leedon/tasks-split-view/constants/TasksIndexLayout';
 import { tasksIndexLayoutState } from '@/leedon/tasks-split-view/states/tasksIndexLayoutState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useIsMobile } from 'twenty-ui/utilities';
 import { CoreObjectNameSingular } from 'twenty-shared/types';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 
@@ -71,9 +72,13 @@ export const RecordIndexContainerGater = memo(() => {
     workspaceSurface.type !== 'side-panel';
 
   const tasksIndexLayout = useAtomStateValue(tasksIndexLayoutState);
+  const isMobile = useIsMobile();
 
+  // Two columns do not fit a phone, which keeps the table
   const isTasksSplitView =
-    isTasksIndexPage && tasksIndexLayout === TASKS_INDEX_LAYOUT.SPLIT;
+    isTasksIndexPage &&
+    !isMobile &&
+    tasksIndexLayout === TASKS_INDEX_LAYOUT.SPLIT;
 
   const shouldShowOpenTasksPanel = isTasksIndexPage && !isTasksSplitView;
 
@@ -134,7 +139,7 @@ export const RecordIndexContainerGater = memo(() => {
               header={<RecordIndexPageHeader />}
               secondaryBar={
                 hasObjectReadPermissions &&
-                (isTasksIndexPage ? (
+                (isTasksIndexPage && !isMobile ? (
                   <TasksIndexSecondaryBar
                     viewBar={isTasksSplitView ? null : <RecordIndexViewBar />}
                   />

@@ -61,7 +61,8 @@ export const TaskChangeDateDropdown = ({
         <DateTimePicker
           instanceId={dropdownId}
           date={currentDueAt}
-          onChange={updateDueAt}
+          // onChange also fires on month navigation; onClose fires on a picked day
+          onClose={updateDueAt}
           onClear={() => updateDueAt(null)}
           clearable
           hideHeaderInput
