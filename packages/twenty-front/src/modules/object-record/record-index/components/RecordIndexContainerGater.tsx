@@ -1,5 +1,10 @@
 import { RecordIndexContextProvider } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { OpenTasksPanel } from '@/activities/tasks/components/OpenTasksPanel';
+import { TasksIndexSecondaryBar } from '@/leedon/tasks-split-view/components/TasksIndexSecondaryBar';
+import { TasksSplitView } from '@/leedon/tasks-split-view/components/TasksSplitView';
+import { TASKS_INDEX_LAYOUT } from '@/leedon/tasks-split-view/constants/TasksIndexLayout';
+import { tasksIndexLayoutState } from '@/leedon/tasks-split-view/states/tasksIndexLayoutState';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { CoreObjectNameSingular } from 'twenty-shared/types';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 
@@ -61,9 +66,16 @@ export const RecordIndexContainerGater = memo(() => {
 
   const workspaceSurface = useWorkspaceSurface();
 
-  const shouldShowOpenTasksPanel =
+  const isTasksIndexPage =
     objectMetadataItem.nameSingular === CoreObjectNameSingular.Task &&
     workspaceSurface.type !== 'side-panel';
+
+  const tasksIndexLayout = useAtomStateValue(tasksIndexLayoutState);
+
+  const isTasksSplitView =
+    isTasksIndexPage && tasksIndexLayout === TASKS_INDEX_LAYOUT.SPLIT;
+
+  const shouldShowOpenTasksPanel = isTasksIndexPage && !isTasksSplitView;
 
   const {
     fieldDefinitionByFieldMetadataItemId,
@@ -80,7 +92,7 @@ export const RecordIndexContainerGater = memo(() => {
       {hasObjectReadPermissions ? (
         <>
           <RecordIndexContainerContextStoreNumberOfSelectedRecordsEffect />
-          <RecordIndexContainer />
+          {isTasksSplitView ? <TasksSplitView /> : <RecordIndexContainer />}
           {shouldShowOpenTasksPanel && <OpenTasksPanel />}
         </>
       ) : (
@@ -120,7 +132,16 @@ export const RecordIndexContainerGater = memo(() => {
             <PageTitle title={objectMetadataItem.labelPlural} />
             <PageCardLayout
               header={<RecordIndexPageHeader />}
-              secondaryBar={hasObjectReadPermissions && <RecordIndexViewBar />}
+              secondaryBar={
+                hasObjectReadPermissions &&
+                (isTasksIndexPage ? (
+                  <TasksIndexSecondaryBar
+                    viewBar={isTasksSplitView ? null : <RecordIndexViewBar />}
+                  />
+                ) : (
+                  <RecordIndexViewBar />
+                ))
+              }
             >
               {indexContent}
             </PageCardLayout>

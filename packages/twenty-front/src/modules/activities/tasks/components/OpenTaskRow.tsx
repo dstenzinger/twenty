@@ -16,8 +16,14 @@ import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { beautifyExactDate, hasDatePassed } from '~/utils/date-utils';
 
-const StyledRow = styled.div`
+const StyledRow = styled.div<{ isSelected: boolean }>`
+  background-color: ${({ isSelected }) =>
+    isSelected
+      ? themeCssVariables.background.transparent.light
+      : 'transparent'};
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
+  box-shadow: ${({ isSelected }) =>
+    isSelected ? `inset 3px 0 0 ${themeCssVariables.color.blue}` : 'none'};
   cursor: pointer;
   display: flex;
   gap: ${themeCssVariables.spacing[3]};
@@ -87,9 +93,16 @@ const StyledDueDate = styled.span<{ isPast: boolean }>`
 
 type OpenTaskRowProps = {
   task: Task;
+  isSelected?: boolean;
+  // Without it, clicking a row opens the task in the side panel
+  onSelect?: (taskId: string) => void;
 };
 
-export const OpenTaskRow = ({ task }: OpenTaskRowProps) => {
+export const OpenTaskRow = ({
+  task,
+  isSelected = false,
+  onSelect,
+}: OpenTaskRowProps) => {
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const { completeTask } = useCompleteTask(task);
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -128,6 +141,11 @@ export const OpenTaskRow = ({ task }: OpenTaskRowProps) => {
     : '';
 
   const handleRowClick = () => {
+    if (isDefined(onSelect)) {
+      onSelect(task.id);
+      return;
+    }
+
     openRecordInSidePanel({
       recordId: task.id,
       objectNameSingular: CoreObjectNameSingular.Task,
@@ -135,7 +153,11 @@ export const OpenTaskRow = ({ task }: OpenTaskRowProps) => {
   };
 
   return (
-    <StyledRow onClick={handleRowClick}>
+    <StyledRow
+      isSelected={isSelected}
+      aria-current={isSelected ? 'true' : undefined}
+      onClick={handleRowClick}
+    >
       <StyledCheckboxContainer onClick={(event) => event.stopPropagation()}>
         <Checkbox
           checked={task.status === 'DONE'}
