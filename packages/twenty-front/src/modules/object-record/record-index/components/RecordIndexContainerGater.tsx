@@ -1,13 +1,10 @@
 import { RecordIndexContextProvider } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { OpenTasksPanel } from '@/activities/tasks/components/OpenTasksPanel';
-import { TasksIndexSecondaryBar } from '@/leedon/tasks-split-view/components/TasksIndexSecondaryBar';
+import { IndexLayoutSecondaryBar } from '@/leedon/index-layout/components/IndexLayoutSecondaryBar';
+import { IndexLayoutToggle } from '@/leedon/index-layout/components/IndexLayoutToggle';
+import { useRecordIndexLayout } from '@/leedon/index-layout/hooks/useRecordIndexLayout';
+import { NotesSplitView } from '@/leedon/notes-split-view/components/NotesSplitView';
 import { TasksSplitView } from '@/leedon/tasks-split-view/components/TasksSplitView';
-import { TASKS_INDEX_LAYOUT } from '@/leedon/tasks-split-view/constants/TasksIndexLayout';
-import { tasksIndexLayoutState } from '@/leedon/tasks-split-view/states/tasksIndexLayoutState';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useIsMobile } from 'twenty-ui/utilities';
-import { CoreObjectNameSingular } from 'twenty-shared/types';
-import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 
 import { getCommandMenuIdFromRecordIndexId } from '@/command-menu-item/utils/getCommandMenuIdFromRecordIndexId';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
@@ -65,22 +62,15 @@ export const RecordIndexContainerGater = memo(() => {
 
   const hasObjectReadPermissions = objectPermissions.canReadObjectRecords;
 
-  const workspaceSurface = useWorkspaceSurface();
+  const {
+    hasSplitView,
+    isSplitView,
+    isTaskIndexPage,
+    indexLayout,
+    setIndexLayout,
+  } = useRecordIndexLayout(objectMetadataItem.nameSingular);
 
-  const isTasksIndexPage =
-    objectMetadataItem.nameSingular === CoreObjectNameSingular.Task &&
-    workspaceSurface.type !== 'side-panel';
-
-  const tasksIndexLayout = useAtomStateValue(tasksIndexLayoutState);
-  const isMobile = useIsMobile();
-
-  // Two columns do not fit a phone, which keeps the table
-  const isTasksSplitView =
-    isTasksIndexPage &&
-    !isMobile &&
-    tasksIndexLayout === TASKS_INDEX_LAYOUT.SPLIT;
-
-  const shouldShowOpenTasksPanel = isTasksIndexPage && !isTasksSplitView;
+  const shouldShowOpenTasksPanel = isTaskIndexPage && !isSplitView;
 
   const {
     fieldDefinitionByFieldMetadataItemId,
@@ -97,7 +87,15 @@ export const RecordIndexContainerGater = memo(() => {
       {hasObjectReadPermissions ? (
         <>
           <RecordIndexContainerContextStoreNumberOfSelectedRecordsEffect />
-          {isTasksSplitView ? <TasksSplitView /> : <RecordIndexContainer />}
+          {isSplitView ? (
+            isTaskIndexPage ? (
+              <TasksSplitView />
+            ) : (
+              <NotesSplitView />
+            )
+          ) : (
+            <RecordIndexContainer />
+          )}
           {shouldShowOpenTasksPanel && <OpenTasksPanel />}
         </>
       ) : (
@@ -139,9 +137,15 @@ export const RecordIndexContainerGater = memo(() => {
               header={<RecordIndexPageHeader />}
               secondaryBar={
                 hasObjectReadPermissions &&
-                (isTasksIndexPage && !isMobile ? (
-                  <TasksIndexSecondaryBar
-                    viewBar={isTasksSplitView ? null : <RecordIndexViewBar />}
+                (hasSplitView ? (
+                  <IndexLayoutSecondaryBar
+                    layoutToggle={
+                      <IndexLayoutToggle
+                        value={indexLayout}
+                        onValueChange={setIndexLayout}
+                      />
+                    }
+                    viewBar={isSplitView ? null : <RecordIndexViewBar />}
                   />
                 ) : (
                   <RecordIndexViewBar />

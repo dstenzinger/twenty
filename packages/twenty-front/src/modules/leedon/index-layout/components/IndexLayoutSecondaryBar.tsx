@@ -2,8 +2,6 @@ import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { TasksIndexLayoutToggle } from '@/leedon/tasks-split-view/components/TasksIndexLayoutToggle';
-
 const StyledBar = styled.div`
   display: flex;
   width: 100%;
@@ -33,18 +31,18 @@ const StyledFiller = styled.div`
   flex: 1;
 `;
 
-type TasksIndexSecondaryBarProps = {
+type IndexLayoutSecondaryBarProps = {
+  layoutToggle: ReactNode;
   viewBar?: ReactNode;
 };
 
-export const TasksIndexSecondaryBar = ({
+export const IndexLayoutSecondaryBar = ({
+  layoutToggle,
   viewBar,
-}: TasksIndexSecondaryBarProps) => (
+}: IndexLayoutSecondaryBarProps) => (
   <StyledBar>
     <StyledToggleCell>
-      <StyledToggleRow>
-        <TasksIndexLayoutToggle />
-      </StyledToggleRow>
+      <StyledToggleRow>{layoutToggle}</StyledToggleRow>
     </StyledToggleCell>
     {viewBar ? <StyledViewBar>{viewBar}</StyledViewBar> : <StyledFiller />}
   </StyledBar>
