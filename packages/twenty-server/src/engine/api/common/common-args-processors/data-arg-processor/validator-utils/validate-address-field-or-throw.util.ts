@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro';
-import { isNull } from '@sniptt/guards';
+import { isNull, isString, isUndefined } from '@sniptt/guards';
+import { normalizeAddressStateCode } from 'twenty-shared/utils';
 
 import { validateNumericFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-numeric-field-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
@@ -37,9 +38,26 @@ export const validateAddressFieldOrThrow = (
       case 'addressCity':
         validateTextFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
         break;
-      case 'addressState':
-        validateTextFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
+      case 'addressState': {
+        const addressState = validateTextFieldOrThrow(
+          subFieldValue,
+          `${fieldName}.${subField}`,
+        );
+
+        if (
+          isString(addressState) &&
+          isUndefined(normalizeAddressStateCode(addressState))
+        ) {
+          throw new CommonQueryRunnerException(
+            `Invalid state "${addressState}" for address field "${fieldName}": expected a 2-letter code`,
+            CommonQueryRunnerExceptionCode.INVALID_ARGS_DATA,
+            {
+              userFriendlyMessage: msg`State must be a 2-letter code, e.g. FL.`,
+            },
+          );
+        }
         break;
+      }
       case 'addressPostcode':
         validateTextFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
         break;

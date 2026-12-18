@@ -23,6 +23,15 @@ describe('validateAddressFieldOrThrow', () => {
       expect(result).toEqual(value);
     });
 
+    it.each(['', 'fl', 'MH', 'Florida', 'quebec'])(
+      'should accept addressState "%s"',
+      (addressState) => {
+        expect(() =>
+          validateAddressFieldOrThrow({ addressState }, 'testField'),
+        ).not.toThrow();
+      },
+    );
+
     it('should return valid address object with coordinates', () => {
       const value = {
         addressStreet1: '123 Main St',
@@ -104,6 +113,15 @@ describe('validateAddressFieldOrThrow', () => {
         CommonQueryRunnerException,
       );
     });
+
+    it.each(['Maharashtra', 'F', 'FLA', 'F1', 'N.Y.'])(
+      'should throw when addressState is "%s"',
+      (addressState) => {
+        expect(() =>
+          validateAddressFieldOrThrow({ addressState }, 'testField'),
+        ).toThrow(CommonQueryRunnerException);
+      },
+    );
 
     it('should throw when addressPostcode is not a string', () => {
       const value = {

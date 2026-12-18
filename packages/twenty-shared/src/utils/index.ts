@@ -7,6 +7,7 @@
  *                              |___/
  */
 
+export { normalizeAddressStateCode } from './address/normalizeAddressStateCode';
 export { applyDiff } from './applyDiff';
 export { compareArraysOfObjectsByProperty } from './array/compareArraysOfObjectsByProperty';
 export { filterDuplicatesById } from './array/filterDuplicatesById';

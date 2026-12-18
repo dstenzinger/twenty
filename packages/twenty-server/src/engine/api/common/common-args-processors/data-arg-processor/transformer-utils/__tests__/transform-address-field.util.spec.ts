@@ -42,4 +42,27 @@ describe('transformAddressField', () => {
       addressLng: null,
     });
   });
+
+  it.each([
+    ['fl', 'FL'],
+    [' Tx ', 'TX'],
+    ['mh', 'MH'],
+    ['Florida', 'FL'],
+    ['NEW YORK', 'NY'],
+    ['Ontario', 'ON'],
+    ['quebec', 'QC'],
+  ])('should normalize addressState "%s" to "%s"', (addressState, expected) => {
+    expect(transformAddressField({ addressState })).toEqual({
+      addressState: expected,
+    });
+  });
+
+  it('should turn an empty addressState into null', () => {
+    expect(transformAddressField({ addressState: '' })).toEqual({
+      addressState: null,
+    });
+    expect(transformAddressField({ addressState: '   ' })).toEqual({
+      addressState: null,
+    });
+  });
 });

@@ -1,7 +1,19 @@
-import { isNull, isUndefined } from '@sniptt/guards';
+import { isNull, isString, isUndefined } from '@sniptt/guards';
+import { normalizeAddressStateCode } from 'twenty-shared/utils';
 
 import { transformNumericField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-numeric-field.util';
 import { transformTextField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-text-field.util';
+
+// The validator has already rejected states that cannot be normalized
+const transformAddressStateField = (value: string | null): string | null => {
+  const addressState = transformTextField(value);
+
+  if (!isString(addressState)) return addressState;
+
+  return transformTextField(
+    normalizeAddressStateCode(addressState) ?? addressState,
+  );
+};
 
 export const transformAddressField = (
   value: {
@@ -38,7 +50,7 @@ export const transformAddressField = (
       : transformTextField(value.addressCity),
     addressState: isUndefined(value.addressState)
       ? undefined
-      : transformTextField(value.addressState),
+      : transformAddressStateField(value.addressState),
     addressPostcode: isUndefined(value.addressPostcode)
       ? undefined
       : transformTextField(value.addressPostcode),

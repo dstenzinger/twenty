@@ -1,5 +1,6 @@
 import { atom, useStore } from 'jotai';
 import { useCallback, useState } from 'react';
+import { normalizeAddressStateCode } from 'twenty-shared/utils';
 
 import { SELECT_AUTOCOMPLETE_LIST_DROPDOWN_ID } from '@/geo-map/constants/SelectAutocompleteListDropDownId';
 import { useGetPlaceApiData } from '@/geo-map/hooks/useGetPlaceApiData';
@@ -77,7 +78,9 @@ export const useAddressAutocomplete = (
           (internalValue?.addressStreet1 ?? ''),
         addressStreet2: internalValue?.addressStreet2 ?? null,
         addressCity: placeData?.city || (internalValue?.addressCity ?? null),
-        addressState: placeData?.state || (internalValue?.addressState ?? null),
+        addressState:
+          normalizeAddressStateCode(placeData?.state ?? '') ||
+          (internalValue?.addressState ?? null),
         addressCountry: countryName || (internalValue?.addressCountry ?? null),
         addressPostcode:
           placeData?.postcode || (internalValue?.addressPostcode ?? null),

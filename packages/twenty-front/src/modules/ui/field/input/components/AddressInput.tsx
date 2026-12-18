@@ -313,8 +313,17 @@ export const AddressInput = ({
             value={internalValue.addressState ?? ''}
             ref={inputRefs.addressState}
             label={t`State`}
+            placeholder={t`e.g. FL`}
+            maxLength={2}
             fullWidth
-            onChange={getChangeHandler('addressState')}
+            onChange={(updatedAddressState) =>
+              getChangeHandler('addressState')(
+                updatedAddressState
+                  .replace(/[^a-zA-Z]/g, '')
+                  .toUpperCase()
+                  .slice(0, 2),
+              )
+            }
             onFocus={getFocusHandler('addressState')}
           />
         )}
