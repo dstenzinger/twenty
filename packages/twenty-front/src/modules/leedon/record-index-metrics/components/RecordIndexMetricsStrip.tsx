@@ -1,6 +1,8 @@
 import { styled } from '@linaria/react';
 import { useMemo } from 'react';
 
+import { OriginationsKpiExportBar } from '@/leedon/originations-kpi-export/components/OriginationsKpiExportBar';
+import { MILESTONE_OBJECT_NAME_SINGULAR } from '@/leedon/originations-kpi-export/constants/MilestoneObjectNameSingular';
 import { TargetsPipelineBar } from '@/leedon/targets-pipeline/components/TargetsPipelineBar';
 import { RecordIndexMetricTile } from '@/leedon/record-index-metrics/components/RecordIndexMetricTile';
 import { RECORD_INDEX_METRICS_CONFIG } from '@/leedon/record-index-metrics/constants/RecordIndexMetricsConfig';
@@ -64,13 +66,17 @@ const RecordIndexMetricsStripContent = ({
   );
 };
 
-// Targets get the pipeline bar; other objects render nothing (and run no
+// Targets get the pipeline bar and Milestones the KPI export; other objects render nothing (and run no
 // queries) without a config entry.
 export const RecordIndexMetricsStrip = () => {
   const { objectNameSingular } = useRecordIndexContextOrThrow();
 
   if (objectNameSingular === CoreObjectNameSingular.Opportunity) {
     return <TargetsPipelineBar />;
+  }
+
+  if (objectNameSingular === MILESTONE_OBJECT_NAME_SINGULAR) {
+    return <OriginationsKpiExportBar />;
   }
 
   const metrics = RECORD_INDEX_METRICS_CONFIG[objectNameSingular];

@@ -50476,6 +50476,7 @@ __metadata:
     js-cookie: "npm:^3.0.5"
     json-2-csv: "npm:^5.4.0"
     json-logic-js: "npm:^2.0.5"
+    jszip: "npm:^3.10.1"
     libphonenumber-js: "npm:^1.10.26"
     lightningcss: "npm:^1.32.0"
     linkify-react: "npm:^4.1.3"
